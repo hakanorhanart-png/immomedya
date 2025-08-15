@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMMO MEDYA - Emlak Çekimi Fiyat Hesaplama</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .brand-yellow { background-color: #fbbc2d; }
+        .brand-yellow-text { color: #fbbc2d; }
+        .hover-yellow:hover { background-color: #e6a826; }
+        .disabled-btn { background-color: #9ca3af; cursor: not-allowed; }
+        .selection-box { transition: all 0.3s ease; }
+        .selection-box:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .selected { border-color: #fbbc2d; background-color: #fbbc2d; color: black; box-shadow: 0 4px 15px rgba(251, 188, 45, 0.4); }
+        .warning-box { background-color: #fee2e2; border-color: #fca5a5; }
+        .info-box { background-color: #dbeafe; border-color: #93c5fd; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-black text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-center">
+                <div class="flex flex-col items-center">
+                    <img src="https://r.resimlink.com/KV-_L.png" alt="IMMO MEDYA Logo" class="w-24 h-24 md:w-32 md:h-32 object-contain">
+                    <div class="text-center -mt-4">
+                        <h1 class="text-xl md:text-2xl font-bold"><span class="text-white">IMMO</span> <span class="brand-yellow-text">MEDYA</span></h1>
+                        <p class="text-xs md:text-sm text-gray-300">ARADIĞIN EMLAK ÇEKİMİ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-8">
+            <!-- Ana Başlık -->
+            <div class="text-center mb-8">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4">Emlak Çekimi Fiyat Hesaplama Aracı</h2>
+                <p class="text-sm md:text-base text-gray-700">Çekim talep ettiğiniz mülkün özelliklerini aşağıdan seçerek devam edin.</p>
+            </div>
+
+            <!-- İl Seçimi -->
+            <div class="mb-8">
+                <h3 class="text-lg md:text-xl font-semibold mb-4">📍 Konum Seçimi</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">İl Seçiniz</label>
+                        <select id="citySelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+                            <option value="">İl Seçiniz</option>
+                            <option value="izmir" selected>İzmir</option>
+                            <option value="manisa">Manisa</option>
+                            <option value="balikesir">Balıkesir</option>
+                            <option value="aydin">Aydın</option>
+                            <option value="denizli">Denizli</option>
+                            <option value="mugla">Muğla</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">İlçe Seçiniz</label>
+                        <select id="districtSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+                            <option value="">İlçe Seçiniz</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Taşınmaz Türü -->
+            <div class="mb-8">
+                <div id="propertyTypeInfo" class="text-center mb-4 hidden">
+                    <p class="text-sm text-red-600 font-medium">Taşınmaz türünü seçiniz.</p>
+                </div>
+                <h3 class="text-lg md:text-xl font-semibold mb-4">🏢 Taşınmaz Türü</h3>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="selectPropertyType('konut')">
+                        <i class="fas fa-home text-3xl md:text-4xl text-green-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg mb-1 md:mb-2">Konut</h4>
+                        <p class="text-xs md:text-sm text-gray-600">(Daire, Villa, Malikane vb.)</p>
+                    </div>
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="selectPropertyType('ticari')">
+                        <i class="fas fa-building text-3xl md:text-4xl text-blue-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg mb-1 md:mb-2">Ticari</h4>
+                        <p class="text-xs md:text-sm text-gray-600">(Dükkan/İşyeri, Fabrika, Otel vb.)</p>
+                    </div>
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="selectPropertyType('arsa')">
+                        <i class="fas fa-map text-3xl md:text-4xl text-orange-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg mb-1 md:mb-2">Arsa</h4>
+                        <p class="text-xs md:text-sm text-gray-600">(Arsa, Arazi, Tarla vb.)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Özellikler (Alt Kategoriler) -->
+            <div id="propertyFeatures" class="mb-8 hidden">
+                <div id="featuresInfo" class="text-center mb-4 hidden">
+                    <p id="featuresInfoText" class="text-sm text-red-600 font-medium"></p>
+                </div>
+                <h3 class="text-lg md:text-xl font-semibold mb-4">⚙️ Özellikler</h3>
+                <div id="featuresContent"></div>
+            </div>
+
+            <!-- Çekim Türü -->
+            <div id="shootingType" class="mb-8 hidden">
+                <div id="shootingTypeInfo" class="text-center mb-4 hidden">
+                    <p class="text-sm text-red-600 font-medium">Çekim türünü seçiniz.</p>
+                </div>
+                <h3 class="text-lg md:text-xl font-semibold mb-4">📸 Çekim Türü</h3>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="toggleShootingType('foto')">
+                        <i class="fas fa-camera text-3xl md:text-4xl text-purple-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg">Fotoğraf</h4>
+                    </div>
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="toggleShootingType('video')">
+                        <i class="fas fa-video text-3xl md:text-4xl text-red-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg">Video</h4>
+                    </div>
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="toggleShootingType('drone')">
+                        <i class="fas fa-helicopter text-3xl md:text-4xl text-blue-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg">Drone</h4>
+                    </div>
+                </div>
+                
+                <!-- Drone Bilgi Kutusu -->
+                <div id="droneInfo" class="hidden info-box border-2 rounded-lg p-4 mt-4">
+                    <p class="text-blue-700 font-bold text-lg">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Sadece drone çekimi tercih edildiğinde, fotoğraf ve video içerikleri işaretlenmiş, pin eklenmiş şekilde editlenerek teslim edilir.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Video Çekim Yönü -->
+            <div id="videoDirection" class="mb-8 hidden">
+                <h3 class="text-lg md:text-xl font-semibold mb-4">📱 Video Çekim Yönü</h3>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg mb-4">
+                    <p class="text-yellow-800 font-bold">⚠️ ÖNEMLİ</p>
+                    <p class="text-gray-700">Bu seçenek yalnızca video çekimi yönü için geçerlidir. Tüm fotoğraflar standart olarak yatay formatta çekilecektir.</p>
+                </div>
+                
+                <!-- Video Yön Seçimi Mesajı -->
+                <div id="videoDirectionInfo" class="text-center mb-4 hidden">
+                    <p id="videoDirectionInfoText" class="text-sm text-red-600 font-medium"></p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="selectVideoDirection('tek')">
+                        <i class="fas fa-mobile-alt text-3xl md:text-4xl text-green-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg mb-1 md:mb-2">Tek Yön</h4>
+                        <p class="text-xs md:text-sm text-gray-600">(Yatay veya Dikey)</p>
+                    </div>
+                    <div class="selection-box border-2 border-gray-200 rounded-lg p-4 md:p-6 cursor-pointer text-center" onclick="selectVideoDirection('her-ikisi')">
+                        <i class="fas fa-expand-arrows-alt text-3xl md:text-4xl text-blue-500 mb-2 md:mb-3"></i>
+                        <h4 class="font-semibold text-base md:text-lg mb-1 md:mb-2">Her İkisi</h4>
+                        <p class="text-xs md:text-sm text-gray-600">(Yatay ve Dikey)</p>
+                    </div>
+                </div>
+                
+                <!-- Alt Seçenekler -->
+                <div id="singleDirectionOptions" class="hidden mt-4">
+                    <div class="text-center mb-4">
+                        <p class="text-sm text-gray-700 font-medium">Video yön seçimi yapınız (Dikey veya Yatay)</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-3 md:p-4 cursor-pointer text-center" onclick="selectSingleDirection('dikey')">
+                            <i class="fas fa-mobile-alt text-2xl md:text-3xl text-purple-500 mb-1 md:mb-2"></i>
+                            <h4 class="font-semibold text-sm md:text-base">Dikey</h4>
+                            <p class="text-xs md:text-sm text-gray-600">(Reels, TikTok vb.)</p>
+                        </div>
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-3 md:p-4 cursor-pointer text-center" onclick="selectSingleDirection('yatay')">
+                            <i class="fas fa-desktop text-2xl md:text-3xl text-blue-500 mb-1 md:mb-2"></i>
+                            <h4 class="font-semibold text-sm md:text-base">Yatay</h4>
+                            <p class="text-xs md:text-sm text-gray-600">(Gönderi, YouTube vb.)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekstra Hizmetler -->
+            <div id="extraServices" class="mb-8 hidden">
+                <h3 class="text-lg md:text-xl font-semibold mb-4">➕ Ekstra Hizmetler (İsteğe Bağlı)</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="mr-3 w-4 h-4 md:w-5 md:h-5 text-yellow-400" onchange="updateExtraServices()" data-price="1000">
+                        <div>
+                            <span class="font-medium text-sm md:text-base">Videoya Danışmanlı Konuşma Ekleme</span>
+                            <span class="text-yellow-600 font-semibold ml-2 text-sm md:text-base">+1.000₺</span>
+                            <p class="text-xs md:text-sm text-gray-600">Videonun içine etkileyici ve satış odaklı konuşma metni eklenir</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="mr-3 w-4 h-4 md:w-5 md:h-5 text-yellow-400" onchange="updateExtraServices()" data-price="1000">
+                        <div>
+                            <span class="font-medium text-sm md:text-base">Dijital Afiş / Broşür</span>
+                            <span class="text-yellow-600 font-semibold ml-2 text-sm md:text-base">+1.000₺</span>
+                            <p class="text-xs md:text-sm text-gray-600">İlan ya da proje tanıtımı için dijital afiş veya broşür tasarımı</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="mr-3 w-4 h-4 md:w-5 md:h-5 text-yellow-400" onchange="updateExtraServices()" data-price="2000">
+                        <div>
+                            <span class="font-medium text-sm md:text-base">Hareketli Dijital Afiş / Broşür</span>
+                            <span class="text-yellow-600 font-semibold ml-2 text-sm md:text-base">+2.000₺</span>
+                            <p class="text-xs md:text-sm text-gray-600">Animasyonlu, dikkat çekici afiş veya broşür tasarımı</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="mr-3 w-4 h-4 md:w-5 md:h-5 text-yellow-400" onchange="updateExtraServices()" data-price="3000">
+                        <div>
+                            <span class="font-medium text-sm md:text-base">Karekodlu Dijital Kartvizit</span>
+                            <span class="text-yellow-600 font-semibold ml-2 text-sm md:text-base">+3.000₺</span>
+                            <p class="text-xs md:text-sm text-gray-600">Karekodlu, mobil uyumlu dijital kartvizit tasarımı ve hazırlanması</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="mr-3 w-4 h-4 md:w-5 md:h-5 text-yellow-400" onchange="updateExtraServices()" data-price="750">
+                        <div>
+                            <span class="font-medium text-sm md:text-base">Mevcut Videoda Revize</span>
+                            <span class="text-yellow-600 font-semibold ml-2 text-sm md:text-base">+750₺</span>
+                            <p class="text-xs md:text-sm text-gray-600">Daha önce çekilmiş videoya düzenleme veya ekleme yapılması</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Butonlar -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-4">
+                <button id="resetBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 px-6 rounded-lg font-semibold text-lg transition-all duration-300" onclick="resetForm()">
+                    <i class="fas fa-redo mr-2"></i>
+                    Sıfırla
+                </button>
+                <button id="calculateBtn" class="flex-1 brand-yellow hover-yellow text-black py-3 px-6 rounded-lg font-semibold text-lg transition-all duration-300" onclick="calculatePrice()">
+                    <i class="fas fa-calculator mr-2"></i>
+                    Hesapla
+                </button>
+            </div>
+
+            <!-- Uyarı Mesajı -->
+            <div id="warningMessage" class="hidden warning-box border-2 rounded-lg p-4 mb-8">
+                <p class="text-red-700 font-medium">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span id="warningText"></span>
+                </p>
+            </div>
+
+            <!-- Hesap Özeti -->
+            <div id="calculationResult" class="hidden bg-gray-50 rounded-lg p-6 mb-8">
+                <h3 class="text-2xl font-bold mb-4 text-center">💰 Hesap Özeti</h3>
+                <div id="resultContent"></div>
+                <div class="text-center mt-6">
+                    <button id="whatsappBtn" class="bg-green-500 hover:bg-green-600 text-white py-3 px-8 rounded-lg font-semibold text-lg transition-all duration-300" onclick="sendWhatsApp()">
+                        <i class="fab fa-whatsapp mr-2"></i>
+                        Fiyat Teklifiyle WhatsApp ile İletişime Geç
+                    </button>
+                </div>
+            </div>
+
+            <!-- Önemli Uyarılar -->
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg">
+                <h3 class="text-xl font-bold mb-4 text-yellow-800">⚠️ ÖNEMLİ UYARILAR</h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="font-bold">• Çekimlerden Önce Portföy Mutlaka Hazırlanmalıdır. (Düzen, Temizlik, Havuz vb.) Elektrik Bilgisi Mutlaka Verilmelidir.</li>
+                    <li>• Çekilen Fotoğraf ve Videolar "Basit" Seviyede Düzenlenir. (Renk, Işık, Logo ve Yazılar Eklenerek Teslim Edilir)</li>
+                    <li>• Fotoğraf ve Videolar Üzerinde Detaylı ve Profesyonel Düzenleme Talep Edildiği Takdirde Ekstra Ücret Eklenir.</li>
+                    <li>• Drone Uçuşları İçin İzin Gereklidir Havaalanı, Askeri Bölge, Karakol vb. Uçuşa Yasak Bölgelerde Uçuş Yapılmaz.</li>
+                    <li>• Taşınmaz Üzerinde Birden Fazla Mülk Varsa Ayrı Ayrı Fiyatlandırılır.</li>
+                    <li>• Teslim edilmiş ve yayınlanmış videolarda geriye dönük işlemler ücrete tabidir.</li>
+                    <li class="font-bold">• Çekimde bulunmayan danışman, olası eksikleri kabul edilmiş sayılır.</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="mb-4">
+                <h3 class="text-xl font-semibold brand-yellow-text mb-2">İletişim</h3>
+                <p class="text-lg font-medium">Hakan Orhan</p>
+            </div>
+            <div class="flex justify-center space-x-6 mb-4">
+                <a href="tel:+905413243506" class="text-white hover:text-yellow-400 transition-colors">
+                    <i class="fas fa-phone text-2xl"></i>
+                </a>
+                <a href="https://wa.me/905413243506" class="text-white hover:text-yellow-400 transition-colors">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                </a>
+                <a href="https://instagram.com" class="text-white hover:text-yellow-400 transition-colors">
+                    <i class="fab fa-instagram text-2xl"></i>
+                </a>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-400">@immomedya</p>
+                <p class="text-gray-400 text-sm mt-1">0541 324 35 06</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Veri yapıları
+        const districtData = {
+            izmir: {
+                'Aliağa': 55, 'Balçova': 25, 'Bayındır': 85, 'Bayraklı': 7, 'Bergama': 100, 'Beydağ': 150,
+                'Bornova': 20, 'Buca': 40, 'Çeşme': 110, 'Çiğli': 6, 'Dikili': 115, 'Foça': 60,
+                'Gaziemir': 30, 'Güzelbahçe': 50, 'Karabağlar': 45, 'Karaburun': 130, 'Karşıyaka': 1,
+                'Kemalpaşa': 40, 'Kınık': 130, 'Kiraz': 170, 'Konak': 20, 'Menderes': 40, 'Menemen': 30,
+                'Narlıdere': 40, 'Ödemiş': 140, 'Seferihisar': 75, 'Selçuk': 100, 'Tire': 115, 'Torbalı': 75, 'Urla': 65
+            },
+            manisa: {
+                'Ahmetli': 95, 'Akhisar': 105, 'Alaşehir': 160, 'Demirci': 220, 'Gölmarmara': 115,
+                'Gördes': 190, 'Kırkağaç': 150, 'Köprübaşı': 175, 'Kula': 175, 'Salihli': 115,
+                'Sarıgöl': 175, 'Saruhanlı': 75, 'Selendi': 210, 'Soma': 160, 'Şehzadeler': 50,
+                'Turgutlu': 75, 'Yunusemre': 75
+            },
+            aydin: {
+                'Bozdoğan': 210, 'Buharkent': 225, 'Çine': 170, 'Didim': 180, 'Efeler': 185,
+                'Germencik': 115, 'İncirliova': 120, 'Karacasu': 230, 'Karpuzlu': 185, 'Koçarlı': 135,
+                'Köşk': 155, 'Kuşadası': 120, 'Kuyucak': 210, 'Nazilli': 185, 'Söke': 130,
+                'Sultanhisar': 165, 'Yenipazar': 175
+            },
+            balikesir: {
+                'Altıeylül': 230, 'Ayvalık': 155, 'Balya': 250, 'Bandırma': 320, 'Bigadiç': 210,
+                'Burhaniye': 185, 'Dursunbey': 310, 'Edremit': 200, 'Erdek': 340, 'Gömeç': 165,
+                'Gönen': 300, 'Havran': 195, 'İvrindi': 240, 'Karesi': 260, 'Kepsut': 265,
+                'Manyas': 310, 'Marmara': 370, 'Savaştepe': 175, 'Sındırgı': 185, 'Susurluk': 280
+            },
+            denizli: {
+                'Acıpayam': 315, 'Babadağ': 265, 'Baklan': 315, 'Bekilli': 265, 'Beyağaç': 315,
+                'Bozkurt': 315, 'Buldan': 205, 'Çal': 275, 'Çameli': 365, 'Çardak': 305,
+                'Çivril': 287, 'Güney': 215, 'Honaz': 275, 'Kale': 275, 'Merkezefendi': 265,
+                'Pamukkale': 265, 'Sarayköy': 250, 'Serinhisar': 295, 'Tavas': 265
+            },
+            mugla: {
+                'Bodrum': 265, 'Dalaman': 315, 'Datça': 300, 'Fethiye': 360, 'Kavaklıdere': 225,
+                'Köyceğiz': 300, 'Marmaris': 285, 'Menteşe': 240, 'Milas': 210, 'Ortaca': 305,
+                'Seydikemer': 385, 'Ula': 250, 'Yatağan': 210
+            }
+        };
+
+        // Global değişkenler
+        let selectedData = {
+            city: 'izmir',
+            district: '',
+            propertyType: '',
+            propertyFeature: '',
+            shootingTypes: [],
+            videoDirection: '',
+            singleDirection: '',
+            extraServices: [],
+            distance: 0,
+            distanceScore: 0,
+            travelCost: 0,
+            basePrice: 0,
+            totalPrice: 0
+        };
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDistricts();
+        });
+
+        // İl değiştiğinde ilçeleri güncelle
+        document.getElementById('citySelect').addEventListener('change', function() {
+            selectedData.city = this.value;
+            updateDistricts();
+            resetAllSelections();
+        });
+
+        // İlçe değiştiğinde
+        document.getElementById('districtSelect').addEventListener('change', function() {
+            selectedData.district = this.value;
+            if (this.value) {
+                selectedData.distance = districtData[selectedData.city][this.value];
+                selectedData.distanceScore = selectedData.distance * 5;
+                calculateTravelCost();
+                showPropertyTypeInfo();
+            }
+            resetSelectionsAfterLocation();
+            checkFormCompletion();
+        });
+
+        function updateDistricts() {
+            const districtSelect = document.getElementById('districtSelect');
+            districtSelect.innerHTML = '<option value="">İlçe Seçiniz</option>';
+            
+            if (selectedData.city && districtData[selectedData.city]) {
+                Object.keys(districtData[selectedData.city]).forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+        }
+
+        function calculateTravelCost() {
+            const score = selectedData.distanceScore;
+            if (score < 200) {
+                selectedData.travelCost = 0;
+            } else if (score <= 300) {
+                selectedData.travelCost = 500;
+            } else if (score <= 600) {
+                selectedData.travelCost = 1000;
+            } else if (score <= 1000) {
+                selectedData.travelCost = 1500;
+            } else if (score <= 1500) {
+                selectedData.travelCost = 2000;
+            } else if (score <= 2000) {
+                selectedData.travelCost = 3000;
+            }
+        }
+
+        function showPropertyTypeInfo() {
+            document.getElementById('propertyTypeInfo').classList.remove('hidden');
+        }
+
+        function hidePropertyTypeInfo() {
+            document.getElementById('propertyTypeInfo').classList.add('hidden');
+        }
+
+        function showFeaturesInfo(message) {
+            const infoDiv = document.getElementById('featuresInfo');
+            const infoText = document.getElementById('featuresInfoText');
+            infoText.textContent = message;
+            infoDiv.classList.remove('hidden');
+        }
+
+        function hideFeaturesInfo() {
+            document.getElementById('featuresInfo').classList.add('hidden');
+        }
+
+        function showShootingTypeInfo() {
+            document.getElementById('shootingTypeInfo').classList.remove('hidden');
+        }
+
+        function hideShootingTypeInfo() {
+            document.getElementById('shootingTypeInfo').classList.add('hidden');
+        }
+
+        function showVideoDirectionInfo(message) {
+            const infoDiv = document.getElementById('videoDirectionInfo');
+            const infoText = document.getElementById('videoDirectionInfoText');
+            infoText.textContent = message;
+            infoDiv.classList.remove('hidden');
+        }
+
+        function hideVideoDirectionInfo() {
+            document.getElementById('videoDirectionInfo').classList.add('hidden');
+        }
+
+        function selectPropertyType(type) {
+            selectedData.propertyType = type;
+            
+            // Görsel güncelleme
+            hidePropertyTypeInfo();
+            document.querySelectorAll('#propertyFeatures').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[onclick^="selectPropertyType"]').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.selection-box').classList.add('selected');
+            
+            // Özellikler bölümünü göster
+            showPropertyFeatures(type);
+            resetSelectionsAfterPropertyType();
+            
+            // Bilgilendirme güncelle
+            if (type === 'ticari') {
+                showFeaturesInfo('Ticari özellik seçiniz.');
+            } else if (type === 'konut') {
+                showFeaturesInfo('Oda, salon ve kat sayısını seçiniz.');
+            } else if (type === 'arsa') {
+                showFeaturesInfo('Arsa özelliğini seçiniz.');
+            }
+            
+            checkFormCompletion();
+        }
+
+        function showPropertyFeatures(type) {
+            const featuresDiv = document.getElementById('propertyFeatures');
+            const contentDiv = document.getElementById('featuresContent');
+            
+            featuresDiv.classList.remove('hidden');
+            
+            if (type === 'ticari') {
+                contentDiv.innerHTML = `
+
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-6 cursor-pointer text-center" onclick="selectPropertyFeature('dukkan')">
+                            <i class="fas fa-store text-4xl text-blue-500 mb-3"></i>
+                            <h4 class="font-semibold text-lg">Dükkan/İşyeri</h4>
+                        </div>
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-6 cursor-pointer text-center" onclick="selectPropertyFeature('fabrika')">
+                            <i class="fas fa-industry text-4xl text-gray-600 mb-3"></i>
+                            <h4 class="font-semibold text-lg">Fabrika</h4>
+                        </div>
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-6 cursor-pointer text-center" onclick="selectPropertyFeature('otel')">
+                            <i class="fas fa-hotel text-4xl text-purple-500 mb-3"></i>
+                            <h4 class="font-semibold text-lg">Otel</h4>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'konut') {
+                contentDiv.innerHTML = `
+                    <p class="text-sm text-gray-600 mb-4">Lütfen Portföyünüzün oda, salon ve kat sayısını seçiniz.</p>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Oda Sayısı</label>
+                            <select id="roomCount" class="w-full p-3 border border-gray-300 rounded-lg" onchange="updateKonutSelection()">
+                                <option value="">Seçiniz</option>
+                                ${Array.from({length: 20}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Salon Sayısı</label>
+                            <select id="salonCount" class="w-full p-3 border border-gray-300 rounded-lg" onchange="updateKonutSelection()">
+                                <option value="">Seçiniz</option>
+                                ${Array.from({length: 5}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kat Sayısı</label>
+                            <select id="floorCount" class="w-full p-3 border border-gray-300 rounded-lg" onchange="updateKonutSelection()">
+                                <option value="">Seçiniz</option>
+                                ${Array.from({length: 5}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'arsa') {
+                contentDiv.innerHTML = `
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-6 cursor-pointer" onclick="selectPropertyFeature('sadece-drone')">
+                            <h4 class="font-semibold text-lg mb-2">Sadece Drone</h4>
+                            <p class="text-sm text-gray-600">(Drone ile Fotoğraf ve Video Çekimi Yapılarak Paylaşıma hazır şekilde teslim edilir.)</p>
+                        </div>
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-6 cursor-pointer" onclick="selectPropertyFeature('drone-danismanli')">
+                            <h4 class="font-semibold text-lg mb-2">Drone + Danışmanlı Ön Konuşma</h4>
+                            <p class="text-sm text-gray-600">(Danışman portföy tanıtımı yapar ve Drone ile Fotoğraf / Video Çekimi Yapılarak Teslim edilir)</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function selectPropertyFeature(feature) {
+            selectedData.propertyFeature = feature;
+            
+            // Görsel güncelleme
+            hideFeaturesInfo();
+            document.querySelectorAll('#featuresContent .selection-box').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.selection-box').classList.add('selected');
+            
+            // Dükkan seçildiğinde alan seçimi göster
+            if (feature === 'dukkan') {
+                showAreaSelection();
+                showFeaturesInfo('Alan seçimi yapınız.');
+            } else if (feature === 'otel') {
+                showHotelRoomSelection();
+                showFeaturesInfo('Oda tipi sayısını seçiniz.');
+            } else if (selectedData.propertyType === 'arsa') {
+                // Arsa için direkt video yönü seçimine geç
+                selectedData.shootingTypes = ['video']; // Arsa için otomatik video seçimi
+                document.getElementById('videoDirection').classList.remove('hidden');
+                document.getElementById('extraServices').classList.remove('hidden');
+                showVideoDirectionInfo('Video çekim yönünü seçiniz.');
+            } else {
+                // Çekim türü bölümünü göster
+                showShootingType();
+                showShootingTypeInfo();
+            }
+            
+            checkFormCompletion();
+        }
+
+        function showAreaSelection() {
+            const contentDiv = document.getElementById('featuresContent');
+            contentDiv.innerHTML += `
+                <div class="mt-6">
+                    <h4 class="font-semibold text-lg mb-4">Alan Seçimi</h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-4 cursor-pointer text-center" onclick="selectArea('150-alti')">
+                            <h4 class="font-semibold">150 m² Altı</h4>
+                        </div>
+                        <div class="selection-box border-2 border-gray-200 rounded-lg p-4 cursor-pointer text-center" onclick="selectArea('150-ustu')">
+                            <h4 class="font-semibold">150 m² Üstü</h4>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showHotelRoomSelection() {
+            const contentDiv = document.getElementById('featuresContent');
+            contentDiv.innerHTML += `
+                <div class="mt-6">
+                    <h4 class="font-semibold text-lg mb-4">Oda Tipi Sayısı</h4>
+                    <div class="max-w-xs">
+                        <select id="hotelRoomTypes" class="w-full p-3 border border-gray-300 rounded-lg" onchange="updateHotelSelection()">
+                            <option value="">Seçiniz</option>
+                            ${Array.from({length: 6}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}
+                        </select>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectArea(area) {
+            selectedData.area = area;
+            
+            // Görsel güncelleme
+            hideFeaturesInfo();
+            document.querySelectorAll('[onclick^="selectArea"]').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.selection-box').classList.add('selected');
+            
+            showShootingType();
+            showShootingTypeInfo();
+            checkFormCompletion();
+        }
+
+        function updateHotelSelection() {
+            selectedData.hotelRoomTypes = parseInt(document.getElementById('hotelRoomTypes').value) || 0;
+            if (selectedData.hotelRoomTypes > 0) {
+                hideFeaturesInfo();
+                showShootingType();
+                showShootingTypeInfo();
+            }
+            checkFormCompletion();
+        }
+
+        function updateKonutSelection() {
+            const rooms = parseInt(document.getElementById('roomCount').value) || 0;
+            const salons = parseInt(document.getElementById('salonCount').value) || 0;
+            const floors = parseInt(document.getElementById('floorCount').value) || 0;
+            
+            selectedData.rooms = rooms;
+            selectedData.salons = salons;
+            selectedData.floors = floors;
+            
+            if (rooms > 0 && salons > 0 && floors > 0) {
+                selectedData.propertyFeature = 'konut-configured';
+                hideFeaturesInfo();
+                showShootingType();
+                showShootingTypeInfo();
+            }
+            checkFormCompletion();
+        }
+
+        function showShootingType() {
+            document.getElementById('shootingType').classList.remove('hidden');
+        }
+
+        function toggleShootingType(type) {
+            const index = selectedData.shootingTypes.indexOf(type);
+            if (index > -1) {
+                selectedData.shootingTypes.splice(index, 1);
+                event.target.closest('.selection-box').classList.remove('selected');
+            } else {
+                selectedData.shootingTypes.push(type);
+                event.target.closest('.selection-box').classList.add('selected');
+            }
+            
+            // Drone bilgi kutusu
+            const droneInfo = document.getElementById('droneInfo');
+            if (selectedData.shootingTypes.length === 1 && selectedData.shootingTypes[0] === 'drone') {
+                droneInfo.classList.remove('hidden');
+            } else {
+                droneInfo.classList.add('hidden');
+            }
+            
+            // Video yönü bölümü
+            if (selectedData.shootingTypes.includes('video')) {
+                hideShootingTypeInfo();
+                document.getElementById('videoDirection').classList.remove('hidden');
+                showVideoDirectionInfo('Video çekim yönünü seçiniz.');
+            } else {
+                document.getElementById('videoDirection').classList.add('hidden');
+                hideVideoDirectionInfo();
+                selectedData.videoDirection = '';
+                selectedData.singleDirection = '';
+                if (selectedData.shootingTypes.length > 0) {
+                    hideShootingTypeInfo();
+                } else {
+                    showShootingTypeInfo();
+                }
+            }
+            
+            // Ekstra hizmetler
+            if (selectedData.shootingTypes.length > 0) {
+                document.getElementById('extraServices').classList.remove('hidden');
+            } else {
+                document.getElementById('extraServices').classList.add('hidden');
+            }
+            
+            checkFormCompletion();
+        }
+
+        function selectVideoDirection(direction) {
+            selectedData.videoDirection = direction;
+            
+            // Görsel güncelleme
+            document.querySelectorAll('#videoDirection .selection-box').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.selection-box').classList.add('selected');
+            
+            // Alt seçenekler
+            const singleOptions = document.getElementById('singleDirectionOptions');
+            if (direction === 'tek') {
+                singleOptions.classList.remove('hidden');
+                selectedData.singleDirection = ''; // Reset
+                showVideoDirectionInfo('Video yön seçimi yapınız (Dikey veya Yatay).');
+            } else {
+                singleOptions.classList.add('hidden');
+                selectedData.singleDirection = 'her-ikisi';
+                hideVideoDirectionInfo();
+            }
+            
+            checkFormCompletion();
+        }
+
+        function selectSingleDirection(direction) {
+            selectedData.singleDirection = direction;
+            
+            // Görsel güncelleme
+            document.querySelectorAll('#singleDirectionOptions .selection-box').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.selection-box').classList.add('selected');
+            
+            hideVideoDirectionInfo();
+            checkFormCompletion();
+        }
+
+        function updateExtraServices() {
+            selectedData.extraServices = [];
+            document.querySelectorAll('#extraServices input[type="checkbox"]:checked').forEach(checkbox => {
+                selectedData.extraServices.push({
+                    name: checkbox.parentElement.querySelector('.font-medium').textContent,
+                    price: parseInt(checkbox.dataset.price)
+                });
+            });
+        }
+
+        function checkFormCompletion() {
+            // Bu fonksiyon artık sadece uyarı mesajını gizler
+            const warningDiv = document.getElementById('warningMessage');
+            warningDiv.classList.add('hidden');
+        }
+
+        function calculatePrice() {
+            // Önce form tamamlanmış mı kontrol et
+            const warningDiv = document.getElementById('warningMessage');
+            const warningText = document.getElementById('warningText');
+            
+            let missingFields = [];
+            
+            // Konum kontrolü
+            if (!selectedData.city) missingFields.push('İl');
+            if (!selectedData.district) missingFields.push('İlçe');
+            
+            // Taşınmaz türü kontrolü
+            if (!selectedData.propertyType) missingFields.push('Taşınmaz Türü');
+            
+            // Özellik kontrolü
+            if (selectedData.propertyType === 'ticari') {
+                if (!selectedData.propertyFeature) missingFields.push('Ticari Özellik');
+                if (selectedData.propertyFeature === 'dukkan' && !selectedData.area) missingFields.push('Alan Seçimi');
+                if (selectedData.propertyFeature === 'otel' && !selectedData.hotelRoomTypes) missingFields.push('Oda Tipi Sayısı');
+            } else if (selectedData.propertyType === 'konut') {
+                if (!selectedData.rooms || !selectedData.salons || !selectedData.floors) missingFields.push('Oda/Salon/Kat Sayısı');
+            } else if (selectedData.propertyType === 'arsa') {
+                if (!selectedData.propertyFeature) missingFields.push('Arsa Özelliği');
+            }
+            
+            // Çekim türü kontrolü (arsa hariç)
+            if (selectedData.propertyType !== 'arsa' && selectedData.shootingTypes.length === 0) {
+                missingFields.push('Çekim Türü');
+            }
+            
+            // Video yönü kontrolü
+            if (selectedData.shootingTypes.includes('video') || selectedData.propertyType === 'arsa') {
+                if (!selectedData.videoDirection) missingFields.push('Video Çekim Yönü');
+                if (selectedData.videoDirection === 'tek' && !selectedData.singleDirection) missingFields.push('Video Yön Seçimi');
+            }
+            
+            if (missingFields.length > 0) {
+                warningDiv.classList.remove('hidden');
+                warningText.textContent = `Lütfen tüm seçimleri tamamlayın. Eksik alan: ${missingFields.join(', ')}`;
+                warningDiv.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            
+            // Base fiyat hesaplama
+            calculateBasePrice();
+            
+            // Ekstra hizmetler
+            let extraTotal = selectedData.extraServices.reduce((sum, service) => sum + service.price, 0);
+            
+            // Toplam fiyat
+            selectedData.totalPrice = selectedData.basePrice + selectedData.travelCost + extraTotal;
+            
+            // Sonucu göster
+            showResult();
+        }
+
+        function calculateBasePrice() {
+            let basePrice = 0;
+            
+            if (selectedData.propertyType === 'ticari') {
+                if (selectedData.propertyFeature === 'dukkan') {
+                    basePrice = calculateDukkanPrice();
+                } else if (selectedData.propertyFeature === 'fabrika') {
+                    basePrice = calculateFabrikaPrice();
+                } else if (selectedData.propertyFeature === 'otel') {
+                    basePrice = calculateOtelPrice();
+                }
+            } else if (selectedData.propertyType === 'konut') {
+                basePrice = calculateKonutPrice();
+            } else if (selectedData.propertyType === 'arsa') {
+                basePrice = calculateArsaPrice();
+            }
+            
+            selectedData.basePrice = basePrice;
+        }
+
+        function calculateDukkanPrice() {
+            const prices = selectedData.area === '150-alti' ? {
+                'foto': 2500, 'video': 3500, 'drone': 4500,
+                'foto-video': 4000, 'foto-drone': 5000, 'video-drone': 5000,
+                'foto-video-drone': 5000
+            } : {
+                'foto': 3000, 'video': 4000, 'drone': 4500,
+                'foto-video': 4500, 'foto-drone': 5500, 'video-drone': 6000,
+                'foto-video-drone': 6000
+            };
+            
+            return getPriceByShootingTypes(prices);
+        }
+
+        function calculateFabrikaPrice() {
+            const prices = {
+                'foto': 7500, 'video': 10000, 'drone': 12500,
+                'foto-video': 12500, 'foto-drone': 15000, 'video-drone': 15000,
+                'foto-video-drone': 20000
+            };
+            
+            return getPriceByShootingTypes(prices);
+        }
+
+        function calculateOtelPrice() {
+            const basePrices = {
+                'foto': 6000, 'video': 7500, 'drone': 9000,
+                'foto-video': 10000, 'foto-drone': 9000, 'video-drone': 11000,
+                'foto-video-drone': 12500
+            };
+            
+            const basePrice = getPriceByShootingTypes(basePrices);
+            const extraRooms = selectedData.hotelRoomTypes - 1;
+            
+            return basePrice + (extraRooms * 2000);
+        }
+
+        function calculateKonutPrice() {
+            const totalRooms = selectedData.rooms + selectedData.salons;
+            const floors = selectedData.floors;
+            
+            let basePrices;
+            
+            // Fiyat tablosunu belirle
+            if (floors <= 2) {
+                if (totalRooms <= 5) {
+                    basePrices = floors === 1 ? {
+                        'foto': 2500, 'video': 3500, 'drone': 4500,
+                        'foto-video': 4000, 'foto-drone': 4500, 'video-drone': 5500,
+                        'foto-video-drone': 5000
+                    } : {
+                        'foto': 3500, 'video': 4500, 'drone': 4500,
+                        'foto-video': 5000, 'foto-drone': 5500, 'video-drone': 6000,
+                        'foto-video-drone': 5000
+                    };
+                } else {
+                    basePrices = floors === 1 ? {
+                        'foto': 3000, 'video': 4000, 'drone': 4500,
+                        'foto-video': 5000, 'foto-drone': 5500, 'video-drone': 6000,
+                        'foto-video-drone': 5500
+                    } : {
+                        'foto': 4000, 'video': 5500, 'drone': 4500,
+                        'foto-video': 5500, 'foto-drone': 6000, 'video-drone': 6500,
+                        'foto-video-drone': 6000
+                    };
+                }
+            } else {
+                basePrices = {
+                    'foto': 4000, 'video': 5500, 'drone': 4500,
+                    'foto-video': 5500, 'foto-drone': 6000, 'video-drone': 6500,
+                    'foto-video-drone': 6000
+                };
+            }
+            
+            let basePrice = getPriceByShootingTypes(basePrices);
+            
+            // Ekstra ücretler
+            if (totalRooms > 5) {
+                basePrice += (totalRooms - 5) * 500;
+            }
+            if (floors > 2) {
+                basePrice += (floors - 2) * 500;
+            }
+            
+            return basePrice;
+        }
+
+        function calculateArsaPrice() {
+            return selectedData.propertyFeature === 'sadece-drone' ? 4500 : 5500;
+        }
+
+        function getPriceByShootingTypes(prices) {
+            const types = selectedData.shootingTypes.sort();
+            const key = types.join('-');
+            
+            if (types.length === 1) {
+                return prices[types[0]] || 0;
+            } else if (types.length === 2) {
+                return prices[key] || 0;
+            } else if (types.length === 3) {
+                return prices['foto-video-drone'] || 0;
+            }
+            
+            return 0;
+        }
+
+        function showResult() {
+            const resultDiv = document.getElementById('calculationResult');
+            const contentDiv = document.getElementById('resultContent');
+            
+            let shootingTypesText = selectedData.shootingTypes.map(type => {
+                switch(type) {
+                    case 'foto': return 'Fotoğraf';
+                    case 'video': return 'Video';
+                    case 'drone': return 'Drone';
+                    default: return type;
+                }
+            }).join(' + ');
+            
+            let propertyText = '';
+            if (selectedData.propertyType === 'ticari') {
+                propertyText = selectedData.propertyFeature === 'dukkan' ? 
+                    `Dükkan/İşyeri (${selectedData.area === '150-alti' ? '150m² Altı' : '150m² Üstü'})` :
+                    selectedData.propertyFeature === 'fabrika' ? 'Fabrika' : 
+                    `Otel (${selectedData.hotelRoomTypes} Oda Tipi)`;
+            } else if (selectedData.propertyType === 'konut') {
+                propertyText = `Konut (${selectedData.rooms} Oda, ${selectedData.salons} Salon, ${selectedData.floors} Kat)`;
+            } else {
+                propertyText = selectedData.propertyFeature === 'sadece-drone' ? 'Arsa (Sadece Drone)' : 'Arsa (Drone + Danışmanlı)';
+            }
+            
+            let videoDirectionText = '';
+            if (selectedData.shootingTypes.includes('video')) {
+                if (selectedData.videoDirection === 'tek') {
+                    videoDirectionText = selectedData.singleDirection === 'dikey' ? 'Dikey Video' : 'Yatay Video';
+                } else {
+                    videoDirectionText = 'Yatay ve Dikey Video';
+                }
+            }
+            
+            let extraServicesText = '';
+            if (selectedData.extraServices.length > 0) {
+                extraServicesText = selectedData.extraServices.map(service => 
+                    `${service.name}: +${service.price.toLocaleString('tr-TR')}₺`
+                ).join('<br>');
+            }
+            
+            const isCampaign = selectedData.shootingTypes.length === 3;
+            
+            contentDiv.innerHTML = `
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3 text-gray-800">📍 Seçilen Konum</h4>
+                            <p class="text-gray-600">${selectedData.city.charAt(0).toUpperCase() + selectedData.city.slice(1)} - ${selectedData.district}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3 text-gray-800">🏢 Taşınmaz Türü</h4>
+                            <p class="text-gray-600">${propertyText}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3 text-gray-800">📸 Çekim Türü</h4>
+                            <p class="text-gray-600">${shootingTypesText}</p>
+                        </div>
+                        ${videoDirectionText ? `
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3 text-gray-800">📱 Video Çekim Yönü</h4>
+                            <p class="text-gray-600">${videoDirectionText}</p>
+                        </div>
+                        ` : ''}
+                        ${extraServicesText ? `
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3 text-gray-800">➕ Ekstra Hizmetler</h4>
+                            <p class="text-gray-600 text-sm">${extraServicesText}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="border-t pt-6 mt-6">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-gray-800 mb-2">
+                                ${isCampaign ? `<span class="text-lg text-red-600 font-bold">Kampanyalı Fiyat:</span><br>` : ''}
+                                <span class="text-black">${selectedData.totalPrice.toLocaleString('tr-TR')}₺</span>
+                            </div>
+                            <p class="text-lg font-medium text-gray-600 mt-2">Toplam Tutar</p>
+                            
+                            ${selectedData.shootingTypes.length === 1 && selectedData.shootingTypes[0] === 'drone' ? `
+                            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mt-4 rounded-lg">
+                                <p class="text-blue-700 font-bold text-sm">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    Sadece drone çekimi tercih edildiğinde, fotoğraf ve video içerikleri işaretlenmiş, pin eklenmiş şekilde editlenerek teslim edilir.
+                                </p>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function sendWhatsApp() {
+            const message = `🏢 IMMO MEDYA Çekim Talebi
+
+📍 Konum: ${selectedData.city.charAt(0).toUpperCase() + selectedData.city.slice(1)} - ${selectedData.district}
+🏢 Taşınmaz: ${getPropertyTypeText()}
+📸 Çekim Türü: ${selectedData.shootingTypes.map(t => t === 'foto' ? 'Fotoğraf' : t === 'video' ? 'Video' : 'Drone').join(' + ')}
+${selectedData.shootingTypes.includes('video') ? `📱 Video Yönü: ${getVideoDirectionText()}` : ''}
+${selectedData.extraServices.length > 0 ? `➕ Ekstra Hizmetler: ${selectedData.extraServices.map(s => s.name).join(', ')}` : ''}
+
+💰 Toplam Fiyat: ${selectedData.totalPrice.toLocaleString('tr-TR')}₺
+
+Detaylı bilgi almak ve randevu oluşturmak istiyorum.`;
+
+            const whatsappUrl = `https://wa.me/905413243506?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function getPropertyTypeText() {
+            if (selectedData.propertyType === 'ticari') {
+                if (selectedData.propertyFeature === 'dukkan') {
+                    return `Dükkan/İşyeri (${selectedData.area === '150-alti' ? '150m² Altı' : '150m² Üstü'})`;
+                } else if (selectedData.propertyFeature === 'fabrika') {
+                    return 'Fabrika';
+                } else {
+                    return `Otel (${selectedData.hotelRoomTypes} Oda Tipi)`;
+                }
+            } else if (selectedData.propertyType === 'konut') {
+                return `Konut (${selectedData.rooms} Oda, ${selectedData.salons} Salon, ${selectedData.floors} Kat)`;
+            } else {
+                return selectedData.propertyFeature === 'sadece-drone' ? 'Arsa (Sadece Drone)' : 'Arsa (Drone + Danışmanlı)';
+            }
+        }
+
+        function getVideoDirectionText() {
+            if (selectedData.videoDirection === 'tek') {
+                return selectedData.singleDirection === 'dikey' ? 'Dikey' : 'Yatay';
+            } else {
+                return 'Yatay ve Dikey';
+            }
+        }
+
+        function resetForm() {
+            // Tüm seçimleri sıfırla
+            selectedData = {
+                city: 'izmir',
+                district: '',
+                propertyType: '',
+                propertyFeature: '',
+                shootingTypes: [],
+                videoDirection: '',
+                singleDirection: '',
+                extraServices: [],
+                distance: 0,
+                distanceScore: 0,
+                travelCost: 0,
+                basePrice: 0,
+                totalPrice: 0
+            };
+            
+            // Form elementlerini sıfırla
+            document.getElementById('citySelect').value = 'izmir';
+            document.getElementById('districtSelect').value = '';
+            updateDistricts();
+            
+            // Görsel seçimleri temizle
+            document.querySelectorAll('.selection-box').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Checkbox'ları temizle
+            document.querySelectorAll('#extraServices input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+            
+            // Bölümleri gizle
+            document.getElementById('propertyFeatures').classList.add('hidden');
+            document.getElementById('shootingType').classList.add('hidden');
+            document.getElementById('videoDirection').classList.add('hidden');
+            document.getElementById('extraServices').classList.add('hidden');
+            document.getElementById('calculationResult').classList.add('hidden');
+            document.getElementById('warningMessage').classList.add('hidden');
+            document.getElementById('droneInfo').classList.add('hidden');
+            document.getElementById('singleDirectionOptions').classList.add('hidden');
+            
+            // Tüm bilgilendirme mesajlarını gizle
+            document.getElementById('propertyTypeInfo').classList.add('hidden');
+            document.getElementById('featuresInfo').classList.add('hidden');
+            document.getElementById('shootingTypeInfo').classList.add('hidden');
+            document.getElementById('videoDirectionInfo').classList.add('hidden');
+            
+            checkFormCompletion();
+        }
+
+        function resetAllSelections() {
+            selectedData.district = '';
+            selectedData.propertyType = '';
+            selectedData.propertyFeature = '';
+            selectedData.shootingTypes = [];
+            selectedData.videoDirection = '';
+            selectedData.singleDirection = '';
+            selectedData.extraServices = [];
+            
+            document.getElementById('districtSelect').value = '';
+            document.querySelectorAll('.selection-box').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('#extraServices input[type="checkbox"]').forEach(cb => cb.checked = false);
+            
+            document.getElementById('propertyFeatures').classList.add('hidden');
+            document.getElementById('shootingType').classList.add('hidden');
+            document.getElementById('videoDirection').classList.add('hidden');
+            document.getElementById('extraServices').classList.add('hidden');
+            document.getElementById('calculationResult').classList.add('hidden');
+        }
+
+        function resetSelectionsAfterLocation() {
+            // Sadece hesaplama sonucu gösterildiyse sıfırla
+            if (!document.getElementById('calculationResult').classList.contains('hidden')) {
+                selectedData.propertyType = '';
+                selectedData.propertyFeature = '';
+                selectedData.shootingTypes = [];
+                selectedData.videoDirection = '';
+                selectedData.singleDirection = '';
+                selectedData.extraServices = [];
+                
+                document.querySelectorAll('.selection-box').forEach(el => el.classList.remove('selected'));
+                document.querySelectorAll('#extraServices input[type="checkbox"]').forEach(cb => cb.checked = false);
+                
+                document.getElementById('propertyFeatures').classList.add('hidden');
+                document.getElementById('shootingType').classList.add('hidden');
+                document.getElementById('videoDirection').classList.add('hidden');
+                document.getElementById('extraServices').classList.add('hidden');
+                document.getElementById('calculationResult').classList.add('hidden');
+                
+                // Bilgilendirme mesajlarını gizle
+                document.getElementById('propertyTypeInfo').classList.add('hidden');
+                document.getElementById('featuresInfo').classList.add('hidden');
+                document.getElementById('shootingTypeInfo').classList.add('hidden');
+                document.getElementById('videoDirectionInfo').classList.add('hidden');
+            }
+        }
+
+        function resetSelectionsAfterPropertyType() {
+            // Sadece hesaplama sonucu gösterildiyse sıfırla
+            if (!document.getElementById('calculationResult').classList.contains('hidden')) {
+                selectedData.propertyFeature = '';
+                selectedData.shootingTypes = [];
+                selectedData.videoDirection = '';
+                selectedData.singleDirection = '';
+                selectedData.extraServices = [];
+                
+                document.querySelectorAll('#featuresContent .selection-box').forEach(el => el.classList.remove('selected'));
+                document.querySelectorAll('#shootingType .selection-box').forEach(el => el.classList.remove('selected'));
+                document.querySelectorAll('#extraServices input[type="checkbox"]').forEach(cb => cb.checked = false);
+                
+                document.getElementById('shootingType').classList.add('hidden');
+                document.getElementById('videoDirection').classList.add('hidden');
+                document.getElementById('extraServices').classList.add('hidden');
+                document.getElementById('calculationResult').classList.add('hidden');
+                
+                // Bilgilendirme mesajlarını gizle
+                document.getElementById('featuresInfo').classList.add('hidden');
+                document.getElementById('shootingTypeInfo').classList.add('hidden');
+                document.getElementById('videoDirectionInfo').classList.add('hidden');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96f8a94d6754e34c',t:'MTc1NTI2MDU4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
